@@ -12,12 +12,14 @@ public class HashTable<K, V> implements MyMap<K, V> {
     return new HashTable<>(new HashNode[2], 0);
   }
 
-  /** */
+  /** Accepts a key and returns the value from the HashTable associated with that that key */
   public V getItem(K key){
     return lookInNode(key, table[key.hashCode()%table.length]);
   }
 
-  /** */
+  /** getItem helper */
+  /** Accepts a key and a HashNode; returns the value from the HashNode
+   * associated with that that key */
   public V lookInNode(K key, HashNode<K, V> lst){
     switch (lst){
       case null:
@@ -40,6 +42,9 @@ public class HashTable<K, V> implements MyMap<K, V> {
     size++;
   }
 
+  /** setItem helper */
+  /** Accepts a HashNode, key, and a value; returns a new HashNode that has the value inserted
+   * into the inputted HashNode */
   public HashNode<K,V> insertInNode(HashNode<K,V> chain, K key, V value){
       return switch (chain) {
           case null -> new HashNode<>(key, value, null);
@@ -47,6 +52,7 @@ public class HashTable<K, V> implements MyMap<K, V> {
       };
   }
 
+  /** Resizes the current array; doubles capacity and copies everything back in */
   @SuppressWarnings("unchecked")
   public void resize() {
     HashNode<K,V>[] newTable = new HashNode[table.length*2];
@@ -59,10 +65,14 @@ public class HashTable<K, V> implements MyMap<K, V> {
     table=newTable;
   }
 
+  /** Accepts a key and deletes the value in the HashTable associated with that key */
   public void removeItem(K key) {
     table[key.hashCode()%table.length] = deleteInNode(table[key.hashCode()%table.length],key);
   }
 
+  /** removeItem helper */
+  /** Accepts a key and a HashNode; returns a HashNode which is the same as the inputted HashNode,
+   * but with the value associated with the key deleted from it*/
   public HashNode<K,V> deleteInNode(HashNode<K,V> chain, K key){
     switch (chain) {
       case null:
@@ -75,10 +85,13 @@ public class HashTable<K, V> implements MyMap<K, V> {
     }
   }
 
+  /** Accepts a key and returns true if the value associated with that key is in the HashTable */
   public boolean contains(K key) {
     return lookFor(table[key.hashCode()%table.length], key);
   }
 
+  /** contains helper */
+  /** Accepts a key, and a HashNode; returns true if the value associated with that key is in the HashTable */
   public boolean lookFor(HashNode<K,V> chain, K key){
     switch (chain){
       case null:
@@ -91,13 +104,13 @@ public class HashTable<K, V> implements MyMap<K, V> {
     }
   }
 
+  /** Returns the size instance variable */
   public int size() {
     return size;
   }
 
   /** Returns a linked list of all the entries in the hash table */
   public HashNode<K, V> entries() {
-    // loop through table and extract for each chain
     HashNode<K,V> chain = null;
     for (int a=0; a<table.length; a++){
       for (HashNode<K,V> item=table[a]; item!=null; item=item.rest()){
