@@ -21,7 +21,7 @@ public class HashTable<K, V> implements MyMap<K, V> {
   public V lookInNode(K key, HashNode<K, V> lst){
     switch (lst){
       case null:
-        throw new IllegalArgumentException("what you're looking for is not there");
+        throw new IllegalArgumentException("The key is not there");
       case HashNode<K, V>(K k, V v, HashNode<K, V> rest):
         if (k.equals(key)){
           return v;
@@ -37,6 +37,7 @@ public class HashTable<K, V> implements MyMap<K, V> {
       resize();
     }
     table[key.hashCode()% table.length] = insertInNode(table[key.hashCode()% table.length], key, value);
+    size++;
   }
 
   public HashNode<K,V> insertInNode(HashNode<K,V> chain, K key, V value){
@@ -48,7 +49,7 @@ public class HashTable<K, V> implements MyMap<K, V> {
 
   @SuppressWarnings("unchecked")
   public void resize() {
-    HashNode<K,V>[] newTable = new HashNode[table.length];
+    HashNode<K,V>[] newTable = new HashNode[table.length*2];
     for (int a=0; a<table.length; a++){
       for (HashNode<K,V> item=table[a]; item!=null; item=item.rest()){
         int newLoc = item.key().hashCode()% newTable.length;
@@ -59,18 +60,54 @@ public class HashTable<K, V> implements MyMap<K, V> {
   }
 
   public void removeItem(K key) {
+    table[key.hashCode()%table.length] = deleteInNode(table[key.hashCode()%table.length],key);
+  }
 
+  public HashNode<K,V> deleteInNode(HashNode<K,V> chain, K key){
+    switch (chain) {
+      case null:
+        throw new IllegalArgumentException("No item to remove");
+      case HashNode<K, V>(K k, V v, HashNode<K, V> r):
+        if (k==key){
+          return r;
+        }
+        return deleteInNode(chain, key);
+    }
   }
 
   public boolean contains(K key) {
-    return false;
+    return lookFor(table[key.hashCode()%table.length], key);
+  }
+
+  public boolean lookFor(HashNode<K,V> chain, K key){
+    switch (chain){
+      case null:
+        return false;
+      case HashNode<K, V>(K k, V v, HashNode<K, V> rest):
+        if (k.equals(key)){
+          return true;
+        }
+        return lookFor(rest, key);
+    }
   }
 
   public int size() {
-    return 0;
+    return size;
   }
 
+  /** Returns a linked list of all the entries in the hash table */
   public HashNode<K, V> entries() {
-    return null;
+    // loop through table and extract for each chain
+    HashNode<K,V> chain = null;
+    for (int a=0; a<table.length; a++){
+      for (HashNode<K,V> item=table[a]; item!=null; item=item.rest()){
+        if (chain==null){
+          chain = new HashNode<>(item.key(), item.value(), null);
+        } else {
+          chain = new HashNode<>(item.key(), item.value(), chain);
+        }
+      }
+    }
+    return chain;
   }
 }
