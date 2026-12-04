@@ -60,6 +60,6 @@ class HashTableTest {
         ex1.setItem(2, "hamster");
         ex1.setItem(6, "snake");
         HashNode<Integer, String> chain = ex1.entries();
-        assertEquals("snake", chain.value());
+        assertEquals("parrot", chain.value());
     }
 }

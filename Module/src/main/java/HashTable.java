@@ -23,33 +23,40 @@ public class HashTable<K, V> implements MyMap<K, V> {
   public V lookInNode(K key, HashNode<K, V> lst){
     switch (lst){
       case null:
-        throw new IllegalArgumentException("The key is not there");
+        throw new IllegalArgumentException("The item is not in the HashTable");
       case HashNode<K, V>(K k, V v, HashNode<K, V> rest):
         if (k.equals(key)){
           return v;
         }
-        lookInNode(key, rest);
+        return lookInNode(key, rest);
     }
-    throw new IllegalArgumentException();
   }
 
   /** Accepts a key and value, and inserts them into the hash table */
   public void setItem(K key, V value){
-    if (size+1/table.length>=1){
+    if ((size + 1) >= table.length){
       resize();
     }
+    if (!contains(key)){
+      size++;
+    }
     table[key.hashCode()% table.length] = insertInNode(table[key.hashCode()% table.length], key, value);
-    size++;
   }
 
   /** setItem helper */
   /** Accepts a HashNode, key, and a value; returns a new HashNode that has the value inserted
    * into the inputted HashNode */
   public HashNode<K,V> insertInNode(HashNode<K,V> chain, K key, V value){
-      return switch (chain) {
-          case null -> new HashNode<>(key, value, null);
-          case HashNode<K, V>(K k, V v, HashNode<K, V> r) -> insertInNode(r, key, value);
-      };
+      switch (chain) {
+        case null:
+          return new HashNode<>(key, value, null);
+        case HashNode<K, V>(K k, V v, HashNode<K, V> r):
+          if (k.equals(key)){
+            return new HashNode<>(k, value, r);
+          } else {
+            return new HashNode<>(k, v, insertInNode(r, key, value));
+          }
+      }
   }
 
   /** Resizes the current array; doubles capacity and copies everything back in */
@@ -68,6 +75,7 @@ public class HashTable<K, V> implements MyMap<K, V> {
   /** Accepts a key and deletes the value in the HashTable associated with that key */
   public void removeItem(K key) {
     table[key.hashCode()%table.length] = deleteInNode(table[key.hashCode()%table.length],key);
+    size--;
   }
 
   /** removeItem helper */
@@ -76,12 +84,12 @@ public class HashTable<K, V> implements MyMap<K, V> {
   public HashNode<K,V> deleteInNode(HashNode<K,V> chain, K key){
     switch (chain) {
       case null:
-        throw new IllegalArgumentException("No item to remove");
+        throw new IllegalArgumentException("There's no value with that key to remove");
       case HashNode<K, V>(K k, V v, HashNode<K, V> r):
-        if (k==key){
+        if (k.equals(key)){
           return r;
         }
-        return deleteInNode(chain, key);
+        return new HashNode<>(k, v, deleteInNode(r, key));
     }
   }
 
@@ -96,11 +104,11 @@ public class HashTable<K, V> implements MyMap<K, V> {
     switch (chain){
       case null:
         return false;
-      case HashNode<K, V>(K k, V v, HashNode<K, V> rest):
+      case HashNode<K, V>(K k, V v, HashNode<K, V> r):
         if (k.equals(key)){
           return true;
         }
-        return lookFor(rest, key);
+        return lookFor(r, key);
     }
   }
 
@@ -122,5 +130,12 @@ public class HashTable<K, V> implements MyMap<K, V> {
       }
     }
     return chain;
+  }
+
+  static void main() {
+    HashTable<Integer, String> table = HashTable.emptyTable();
+    table.setItem(1, "hello");
+    table.setItem(1, "world");
+    IO.println(table.getItem(1));
   }
 }
